@@ -43,12 +43,18 @@ const rightOffCanvasContainer = document.getElementById("offcanvasRight");
 
 let resizeTimeout = false;
 
+// ========== 关键修改1：删除node_modules的导入，保留本地utils.js导入 ==========
 import * as utilities from "./utils.js";
-import * as esptooljs from "../node_modules/esptool-js/bundle.js";
-import * as toml from '../node_modules/smol-toml/dist/index.js';
+// 删掉以下两行：
+// import * as esptooljs from "../node_modules/esptool-js/bundle.js";
+// import * as toml from '../node_modules/smol-toml/dist/index.js';
 
-const ESPLoader = esptooljs.ESPLoader;
-const Transport = esptooljs.Transport;
+// ========== 关键修改2：直接使用CDN全局变量（无需从esptooljs导入） ==========
+// const ESPLoader = esptooljs.ESPLoader;
+// const Transport = esptooljs.Transport;
+// 改为：CDN加载后，ESPLoader和Transport已挂载到window全局
+const ESPLoader = window.ESPLoader;
+const Transport = window.Transport;
 
 if (utilities.isWebUSBSerialSupported()) {
     document.getElementById("unsupportedBrowserErr").style.display = "inline";
@@ -113,7 +119,8 @@ async function buildQuickTryUI() {
     xhr.send();
     xhr.onload = function () {
         if (xhr.readyState === 4 && xhr.status === 200) {
-            config = toml.parse(xhr.responseText);
+            // ========== 关键修改3：toml是CDN全局变量，直接使用 ==========
+            config = window.toml.parse(xhr.responseText);
             var requestedApp = urlParams.get("app");
             var exactMatch = urlParams.get("exact") === "true";
             if (requestedApp) {

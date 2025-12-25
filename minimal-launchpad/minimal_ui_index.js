@@ -31,12 +31,17 @@ const commandHistory = [];
 let historyIndex = -1;
 let tomlFileURL = undefined;
 
+// ========== 关键修改1：保留本地utils导入，删除node_modules依赖导入 ==========
 import * as utilities from "../js/utils.js"
-import * as esptooljs from "../node_modules/esptool-js/bundle.js";
-import * as toml from '../node_modules/smol-toml/dist/index.js';
+// 删掉以下两行：
+// import * as esptooljs from "../node_modules/esptool-js/bundle.js";
+// import * as toml from '../node_modules/smol-toml/dist/index.js';
 
-const ESPLoader = esptooljs.ESPLoader;
-const Transport = esptooljs.Transport;
+// ========== 关键修改2：改用CDN全局变量 ==========
+// const ESPLoader = esptooljs.ESPLoader;
+// const Transport = esptooljs.Transport;
+const ESPLoader = window.ESPLoader;
+const Transport = window.Transport;
 
 if (utilities.isWebUSBSerialSupported()) {
     document.getElementById("unsupportedBrowserErr").style.display = "inline";
@@ -250,7 +255,8 @@ async function buildMinimalLaunchpadUI() {
                 lblConnTo.style.display = "block";
             }
             if (xhr.readyState === 4 && xhr.status === 200) {
-                config = toml.parse(xhr.responseText);
+                // ========== 关键修改3：toml.parse改用window.toml.parse ==========
+                config = window.toml.parse(xhr.responseText);
                 connectButton.disabled = false;
                 // Populate app icon and name once config is loaded
                 populateAppIconAndName();
